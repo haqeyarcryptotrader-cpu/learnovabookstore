@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/lib/store";
 import { BookCover } from "@/components/BookCover";
+import { generateReaderLaunchToken } from "@/lib/reader.functions";
 
 export const Route = createFileRoute("/library")({
   ssr: false,
@@ -50,17 +51,22 @@ function LibraryPage() {
 
     try {
       setLaunchingId(bookId);
-      const { data, error } = await supabase.functions.invoke("reader-launch", {
-        body: { bookId },
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      const result = await generateReaderLaunchToken({
+        data: {
+          bookId,
+          accessToken: sessionData.session?.access_token,
+        },
       });
 
-      if (error || !data?.token) {
-        toast.error(error?.message || "Failed to generate offline launch link");
+      if (!result?.token) {
+        toast.error("Failed to generate offline launch link");
         return;
       }
 
       // Secure reader link with short-lived RS256 token in fragment (#token=...)
-      const readerUrl = `https://learnova-book-nest.lovable.app/open?book=${bookId}#token=${data.token}`;
+      const readerUrl = `https://learnova-book-nest.lovable.app/open?book=${bookId}#token=${result.token}`;
       window.open(readerUrl, "_blank");
     } catch (err: any) {
       toast.error(err?.message || "Could not open offline reader");
@@ -79,37 +85,36 @@ function LibraryPage() {
         Choose <strong>Read online</strong> for the website browser reader, or <strong>Read offline</strong> to download and read in your secure device reader.
       </p>
 
-      {!signedIn && (
-        <p className="mt-6 rounded-lg border bg-card p-6 text-center">
-          <Link to="/account" className="text-primary underline">Sign in / ننوتل</Link> to see your books.
-        </p>
-      )}
-
       {ids === null ? (
-        <p className="mt-8 text-muted-foreground">Loading…</p>
+        <div className="mt-12 flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
       ) : (
         <>
-          {signedIn && mine.length === 0 && (
-            <p className="mt-6 rounded-lg border p-6 text-center text-muted-foreground">
-              No purchased books yet.
-            </p>
-          )}
-
-          <Grid
-            list={mine}
-            launchingId={launchingId}
-            onReadOffline={handleReadOffline}
-          />
-
-          {free.length > 0 && (
-            <>
-              <h2 className="mt-10 font-display text-xl">Free books · وړیا کتابونه</h2>
-              <Grid
-                list={free}
+          <section className="mt-8">
+            <h2 className="font-display text-xl">Purchased books · رانیول شوي</h2>
+            {mine.length === 0 ? (
+              <p className="mt-3 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                No purchased books yet. Browse the catalog to buy your first book!
+              </p>
+            ) : (
+              <BookGrid
+                books={mine}
                 launchingId={launchingId}
                 onReadOffline={handleReadOffline}
               />
-            </>
+            )}
+          </section>
+
+          {free.length > 0 && (
+            <section className="mt-12">
+              <h2 className="font-display text-xl">Free books · وړیا کتابونه</h2>
+              <BookGrid
+                books={free}
+                launchingId={launchingId}
+                onReadOffline={handleReadOffline}
+              />
+            </section>
           )}
         </>
       )}
@@ -117,42 +122,35 @@ function LibraryPage() {
   );
 }
 
-function Grid({
-  list,
+function BookGrid({
+  books,
   launchingId,
   onReadOffline,
 }: {
-  list: ReturnType<typeof useStore>["books"];
+  books: any[];
   launchingId: string | null;
   onReadOffline: (id: string) => void;
 }) {
   return (
-    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      {list.map((b) => (
-        <div
-          key={b.id}
-          className="group flex flex-col justify-between rounded-lg border bg-card p-2.5 shadow-sm transition-shadow hover:shadow-md"
-        >
-          <div>
-            <BookCover book={b} />
-            <p className="mt-2 line-clamp-2 text-sm font-medium">{b.title}</p>
-          </div>
-
-          <div className="mt-3 flex flex-col gap-1.5 pt-2 border-t border-border/50">
+    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      {books.map((b) => (
+        <div key={b.id} className="flex flex-col rounded-lg border bg-card p-3 shadow-sm">
+          <BookCover book={b} className="aspect-[2/3] w-full rounded object-cover" />
+          <h3 className="mt-2 line-clamp-1 text-sm font-semibold">{b.title}</h3>
+          <p className="line-clamp-1 text-xs text-muted-foreground">{b.author}</p>
+          <div className="mt-3 flex flex-col gap-1.5">
             <Link
               to="/reader/$id"
               params={{ id: b.id }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-secondary px-2.5 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-secondary px-2.5 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>Read online · لوستل</span>
             </Link>
-
             <button
-              type="button"
               onClick={() => onReadOffline(b.id)}
               disabled={launchingId === b.id}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
               {launchingId === b.id ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
