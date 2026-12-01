@@ -1216,7 +1216,7 @@ function ReaderPage() {
           د دې کتاب د لوستلو لپاره، لومړی یې بیه تادیه کړئ او د خپل اکاونټ ایمیل اډمین ته د واټساپ له لارې ولېږئ.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link to={`/books/${id}`} className="rounded-xl border px-4 py-2 text-sm hover:bg-muted">
+          <Link to="/books/$id" params={{ id }} className="rounded-xl border px-4 py-2 text-sm hover:bg-muted">
             د کتاب جزیات
           </Link>
           <Link to="/library" className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
