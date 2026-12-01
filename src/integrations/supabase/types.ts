@@ -147,6 +147,8 @@ export type Database = {
           items: Json
           payment_method: string
           phone: string
+          referral_code: string | null
+          referrer_id: string | null
           status: string
           total_afn: number
           user_id: string | null
@@ -160,6 +162,8 @@ export type Database = {
           items?: Json
           payment_method?: string
           phone: string
+          referral_code?: string | null
+          referrer_id?: string | null
           status?: string
           total_afn?: number
           user_id?: string | null
@@ -173,6 +177,8 @@ export type Database = {
           items?: Json
           payment_method?: string
           phone?: string
+          referral_code?: string | null
+          referrer_id?: string | null
           status?: string
           total_afn?: number
           user_id?: string | null
@@ -248,6 +254,7 @@ export type Database = {
           full_name: string
           id: string
           phone: string
+          referral_code: string | null
         }
         Insert: {
           address?: string
@@ -256,6 +263,7 @@ export type Database = {
           full_name?: string
           id: string
           phone?: string
+          referral_code?: string | null
         }
         Update: {
           address?: string
@@ -264,6 +272,78 @@ export type Database = {
           full_name?: string
           id?: string
           phone?: string
+          referral_code?: string | null
+        }
+        Relationships: []
+      }
+      referral_commissions: {
+        Row: {
+          amount_afn: number
+          approve_after: string
+          created_at: string
+          id: string
+          order_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          amount_afn: number
+          approve_after?: string
+          created_at?: string
+          id?: string
+          order_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          amount_afn?: number
+          approve_after?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          referrer_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_commissions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_payouts: {
+        Row: {
+          account: string
+          amount_afn: number
+          created_at: string
+          id: string
+          method: string
+          paid_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          account?: string
+          amount_afn: number
+          created_at?: string
+          id?: string
+          method: string
+          paid_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          account?: string
+          amount_afn?: number
+          created_at?: string
+          id?: string
+          method?: string
+          paid_at?: string | null
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -294,6 +374,38 @@ export type Database = {
         Args: { _book_id: string; _email: string }
         Returns: undefined
       }
+      admin_list_commissions: {
+        Args: never
+        Returns: {
+          amount_afn: number
+          created_at: string
+          id: string
+          matured: boolean
+          order_id: string
+          referrer_name: string
+          referrer_phone: string
+          status: string
+        }[]
+      }
+      admin_list_payouts: {
+        Args: never
+        Returns: {
+          account: string
+          amount_afn: number
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          method: string
+          phone: string
+          status: string
+          user_id: string
+        }[]
+      }
+      admin_set_payout_status: {
+        Args: { _id: string; _status: string }
+        Returns: undefined
+      }
       book_pdf_links: {
         Args: never
         Returns: {
@@ -301,6 +413,7 @@ export type Database = {
           pdf_link: string
         }[]
       }
+      gen_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -308,7 +421,31 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_referral_payouts: {
+        Args: never
+        Returns: {
+          amount_afn: number
+          created_at: string
+          id: string
+          method: string
+          status: string
+        }[]
+      }
+      my_referral_summary: {
+        Args: never
+        Returns: {
+          available_afn: number
+          code: string
+          paid_afn: number
+          pending_afn: number
+          referred_orders: number
+        }[]
+      }
       reader_pdf_link: { Args: { _book_id: string }; Returns: string }
+      request_referral_payout: {
+        Args: { _account: string; _amount: number; _method: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin"
