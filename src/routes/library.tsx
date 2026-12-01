@@ -44,7 +44,7 @@ function LibraryPage() {
   }, []);
 
   const handleReadOffline = async (bookId: string) => {
-    const base = `https://learnova-book-nest.lovable.app/open?book=${bookId}`;
+    const base = `https://learnova-book-reader.lovable.app/open?book=${bookId}`;
     // Open synchronously so the popup blocker allows it, then add the token.
     const win = window.open(base, "_blank");
     if (!signedIn) return;
