@@ -44,10 +44,10 @@ function LibraryPage() {
   }, []);
 
   const handleReadOffline = async (bookId: string) => {
-    if (!signedIn) {
-      toast.error("Please sign in first to access offline reading / لومړی ننوځئ");
-      return;
-    }
+    const base = `https://learnova-book-nest.lovable.app/open?book=${bookId}`;
+    // Open synchronously so the popup blocker allows it, then add the token.
+    const win = window.open(base, "_blank");
+    if (!signedIn) return;
 
     try {
       setLaunchingId(bookId);
@@ -66,8 +66,9 @@ function LibraryPage() {
       }
 
       // Secure reader link with short-lived RS256 token in fragment (#token=...)
-      const readerUrl = `https://learnova-book-nest.lovable.app/open?book=${bookId}#token=${result.token}`;
-      window.open(readerUrl, "_blank");
+      const readerUrl = `${base}#token=${result.token}`;
+      if (win) win.location.href = readerUrl;
+      else window.location.href = readerUrl;
     } catch (err: any) {
       toast.error(err?.message || "Could not open offline reader");
     } finally {
