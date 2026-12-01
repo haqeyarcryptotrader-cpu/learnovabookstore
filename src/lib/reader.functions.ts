@@ -7,15 +7,43 @@ interface LaunchInput {
 }
 
 function pemToArrayBuffer(pem: string): ArrayBuffer {
-  const b64 = pem
-    .replace(/-----BEGIN[ A-Z_-]+-----/g, "")
-    .replace(/-----END[ A-Z_-]+-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(b64);
+  const clean = pem.replace(/-----[ A-Z0-9_-]+-----/g, "").replace(/\s+/g, "");
+  const binary = atob(clean);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);
   }
+
+  // Handle PKCS#1 (BEGIN RSA PRIVATE KEY) by wrapping into PKCS#8 ASN.1 structure
+  if (pem.includes("BEGIN RSA PRIVATE KEY")) {
+    const len = bytes.length;
+    const lenBytes =
+      len < 128
+        ? [len]
+        : len < 256
+        ? [0x81, len]
+        : len < 65536
+        ? [0x82, (len >> 8) & 0xff, len & 0xff]
+        : [0x83, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
+
+    const inner = [
+      0x02, 0x01, 0x00,
+      0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,
+      0x04, ...lenBytes, ...bytes
+    ];
+    const totalLen = inner.length;
+    const totalLenBytes =
+      totalLen < 128
+        ? [totalLen]
+        : totalLen < 256
+        ? [0x81, totalLen]
+        : totalLen < 65536
+        ? [0x82, (totalLen >> 8) & 0xff, totalLen & 0xff]
+        : [0x83, (totalLen >> 16) & 0xff, (totalLen >> 8) & 0xff, totalLen & 0xff];
+
+    return new Uint8Array([0x30, ...totalLenBytes, ...inner]).buffer;
+  }
+
   return bytes.buffer;
 }
 
@@ -33,47 +61,67 @@ export const generateReaderLaunchToken = createServerFn({ method: "POST" })
       throw new Error("bookId is required");
     }
 
-    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-    const anonKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !anonKey) {
-      throw new Error("Server database configuration is missing");
+    if (!accessToken) {
+      throw new Error("Please sign in first to access offline reading / لومړی ننوځئ");
     }
 
-    const supabase = createClient(supabaseUrl, anonKey, {
-      global: accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined,
+    // Default configuration fallbacks to prevent missing config errors
+    const DEFAULT_SUPABASE_URL = "https://dexdpvyxoyamondalkta.supabase.co";
+    const DEFAULT_ANON_KEY = "sb_publishable_HyxkSNh0E1MfnVLRSzxtFw_f84U7rFX";
+
+    const supabaseUrl =
+      (typeof process !== "undefined" && (process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"])) ||
+      import.meta.env["VITE_SUPABASE_URL"] ||
+      DEFAULT_SUPABASE_URL;
+
+    const supabaseKey =
+      (typeof process !== "undefined" && (process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"])) ||
+      import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+      DEFAULT_ANON_KEY;
+
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
     });
 
     // 1. Verify user identity
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken);
     if (authError || !user) {
-      throw new Error("Please sign in first to access offline reading");
+      throw new Error("Please sign in first to access offline reading / د کاروونکي تایید ونه شو");
     }
 
-    // 2. Check book purchase status
-    const { data: book } = await supabase
+    // 2. Check book details and purchase status using correct schema (soft_price)
+    const { data: book, error: bookError } = await supabase
       .from("books")
-      .select("id, price, is_free")
+      .select("id, title, soft_price")
       .eq("id", bookId)
       .maybeSingle();
 
-    const isFree = Boolean(book?.is_free || (book?.price !== undefined && book?.price === 0));
+    if (bookError || !book) {
+      throw new Error("Book not found / کتاب ونه موندل شو");
+    }
 
-    const { data: access } = await supabase
-      .from("book_access")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("book_id", bookId)
-      .maybeSingle();
+    const isFree = book.soft_price !== null && Number(book.soft_price) === 0;
 
-    if (!isFree && !access) {
-      throw new Error("Book not purchased or access not granted");
+    if (!isFree) {
+      const { data: access } = await supabase
+        .from("book_access")
+        .select("book_id")
+        .eq("user_id", user.id)
+        .eq("book_id", bookId)
+        .maybeSingle();
+
+      if (!access) {
+        throw new Error("Book not purchased or access not granted / دا کتاب تاسو نه دی اخیستی");
+      }
     }
 
     // 3. Sign short-lived token using RS256
-    const privateKeyPem = process.env.READER_SIGNING_PRIVATE_KEY;
+    const privateKeyPem =
+      (typeof process !== "undefined" && process.env["READER_SIGNING_PRIVATE_KEY"]) || "";
+
     if (!privateKeyPem) {
-      throw new Error("READER_SIGNING_PRIVATE_KEY is not configured in bookstore secrets");
+      throw new Error("READER_SIGNING_PRIVATE_KEY is not configured in bookstore backend secrets");
     }
 
     const keyBuffer = pemToArrayBuffer(privateKeyPem);
