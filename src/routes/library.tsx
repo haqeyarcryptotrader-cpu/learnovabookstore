@@ -45,10 +45,10 @@ function LibraryPage() {
   }, []);
 
   const handleReadOffline = async (bookId: string) => {
-    const base = `https://learnova-book-reader.lovable.app/open?book=${bookId}`;
-    // Open synchronously so the popup blocker allows it, then add the token.
-    const win = window.open(base, "_blank");
-    if (!signedIn) return;
+    if (!signedIn) {
+      toast.error("مهرباني وکړئ لومړی خپل اکاونټ ته ننوځئ / Please sign in first");
+      return;
+    }
 
     try {
       setLaunchingId(bookId);
@@ -62,16 +62,15 @@ function LibraryPage() {
       });
 
       if (!result?.token) {
-        toast.error("Failed to generate offline launch link");
+        toast.error("د ټوکن جوړول ونه شول / Failed to generate token");
         return;
       }
 
-      // Secure reader link with short-lived RS256 token in fragment (#token=...)
-      const readerUrl = `${base}#token=${result.token}`;
-      if (win) win.location.href = readerUrl;
-      else window.location.href = readerUrl;
+      // په مستقیم ډول او له بشپړ ټوکن سره ریډر پرانیستل
+      const readerUrl = `https://learnova-book-reader.lovable.app/open?book=${encodeURIComponent(bookId)}#token=${result.token}`;
+      window.location.href = readerUrl;
     } catch (err: any) {
-      toast.error(err?.message || "Could not open offline reader");
+      toast.error(err?.message || "ستونزه راغله، بیا هڅه وکړئ");
     } finally {
       setLaunchingId(null);
     }
@@ -83,89 +82,151 @@ function LibraryPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-display text-3xl">My Library · زما کتابتون</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Choose <strong>Read online</strong> for the website browser reader, or <strong>Read offline</strong> to download and read in your secure device reader.
+      <p className="mt-2 text-muted-foreground">
+        د هغو ټولو کتابونو لړلیک چې تاسو پېرودلي یا وړیا ډاونلوډ کړي دي.
       </p>
 
-      {ids === null || booksLoading ? (
-        <BookLoader />
-      ) : false ? (
-        <div className="mt-12 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      {booksLoading || ids === null ? (
+        <div className="flex h-64 items-center justify-center">
+          <BookLoader />
+        </div>
+      ) : !signedIn ? (
+        <div className="mt-12 rounded-lg border border-dashed p-8 text-center">
+          <p className="text-muted-foreground">
+            د خپلو کتابونو د لیدلو او لوستلو لپاره مهرباني وکړئ لومړی ننوځئ.
+          </p>
+          <Link
+            to="/account"
+            className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            ننوتل / حساب
+          </Link>
+        </div>
+      ) : mine.length === 0 && free.length === 0 ? (
+        <div className="mt-12 rounded-lg border border-dashed p-8 text-center">
+          <p className="text-muted-foreground">
+            تاسو تر اوسه کوم کتاب نه دی پېرودلی.
+          </p>
+          <Link
+            to="/"
+            className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            کتابونه وپلټئ
+          </Link>
         </div>
       ) : (
-        <>
-          <section className="mt-8">
-            <h2 className="font-display text-xl">Purchased books · رانیول شوي</h2>
-            {mine.length === 0 ? (
-              <p className="mt-3 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                No purchased books yet. Browse the catalog to buy your first book!
-              </p>
-            ) : (
-              <BookGrid
-                books={mine}
-                launchingId={launchingId}
-                onReadOffline={handleReadOffline}
-              />
-            )}
-          </section>
+        <div className="mt-8 space-y-12">
+          {mine.length > 0 && (
+            <section>
+              <h2 className="text-xl font-bold">زما رانیول شوي کتابونه</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {mine.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex flex-col justify-between rounded-lg border bg-card p-3 shadow-sm transition hover:shadow-md"
+                  >
+                    <div>
+                      <div className="aspect-[3/4] overflow-hidden rounded-md">
+                        <BookCover
+                          title={b.title}
+                          author={b.author}
+                          coverUrl={b.coverUrl}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <h3 className="mt-2 line-clamp-1 font-bold text-foreground">
+                        {b.title}
+                      </h3>
+                      <p className="line-clamp-1 text-xs text-muted-foreground">
+                        {b.author}
+                      </p>
+                    </div>
 
-          {free.length > 0 && (
-            <section className="mt-12">
-              <h2 className="font-display text-xl">Free books · وړیا کتابونه</h2>
-              <BookGrid
-                books={free}
-                launchingId={launchingId}
-                onReadOffline={handleReadOffline}
-              />
+                    <div className="mt-4 flex flex-col gap-2">
+                      <Link
+                        to="/reader/$id"
+                        params={{ id: b.id }}
+                        className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        آنلاین لوستل
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleReadOffline(b.id)}
+                        disabled={launchingId === b.id}
+                        className="flex items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                      >
+                        {launchingId === b.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        افلاین لوستل (ریډر)
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
-        </>
-      )}
-    </div>
-  );
-}
 
-function BookGrid({
-  books,
-  launchingId,
-  onReadOffline,
-}: {
-  books: any[];
-  launchingId: string | null;
-  onReadOffline: (id: string) => void;
-}) {
-  return (
-    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-      {books.map((b) => (
-        <div key={b.id} className="flex flex-col rounded-lg border bg-card p-3 shadow-sm">
-          <BookCover book={b} className="aspect-[2/3] w-full rounded object-cover" />
-          <h3 className="mt-2 line-clamp-1 text-sm font-semibold">{b.title}</h3>
-          <p className="line-clamp-1 text-xs text-muted-foreground">{b.author}</p>
-          <div className="mt-3 flex flex-col gap-1.5">
-            <Link
-              to="/reader/$id"
-              params={{ id: b.id }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-secondary px-2.5 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Read online · لوستل</span>
-            </Link>
-            <button
-              onClick={() => onReadOffline(b.id)}
-              disabled={launchingId === b.id}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
-            >
-              {launchingId === b.id ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Download className="h-3.5 w-3.5" />
-              )}
-              <span>Read offline · آفلاین</span>
-            </button>
-          </div>
+          {free.length > 0 && (
+            <section>
+              <h2 className="text-xl font-bold">وړیا کتابونه</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {free.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex flex-col justify-between rounded-lg border bg-card p-3 shadow-sm transition hover:shadow-md"
+                  >
+                    <div>
+                      <div className="aspect-[3/4] overflow-hidden rounded-md">
+                        <BookCover
+                          title={b.title}
+                          author={b.author}
+                          coverUrl={b.coverUrl}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <h3 className="mt-2 line-clamp-1 font-bold text-foreground">
+                        {b.title}
+                      </h3>
+                      <p className="line-clamp-1 text-xs text-muted-foreground">
+                        {b.author}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-col gap-2">
+                      <Link
+                        to="/reader/$id"
+                        params={{ id: b.id }}
+                        className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        آنلاین لوستل
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleReadOffline(b.id)}
+                        disabled={launchingId === b.id}
+                        className="flex items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                      >
+                        {launchingId === b.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        افلاین لوستل (ریډر)
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-      ))}
+      )}
     </div>
   );
 }
