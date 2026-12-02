@@ -44,11 +44,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const refresh = () =>
     fetchBooks()
-      .then(setBooks)
+      .then((b) => { setBooks(b); try { localStorage.setItem("lnv-books", JSON.stringify(b)); } catch { /* ignore */ } })
       .catch((e) => console.error("Could not load books", e))
       .finally(() => setBooksLoading(false));
 
   useEffect(() => {
+    const cached = load<Book[] | null>("lnv-books", null);
+    if (cached?.length) { setBooks(cached); setBooksLoading(false); }
     refresh();
     setCart(load("lnv-cart", []));
     setDark(load("lnv-dark", false));

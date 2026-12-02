@@ -1,3 +1,4 @@
+import { BookLoader } from "@/components/BookLoader";
 import { CategoryTiles } from "@/components/CategoryTiles";
 import { ReferralBanner } from "@/components/ReferralBanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -354,7 +355,7 @@ function OpenBook() {
 /* ───────────────────────── page ───────────────────────── */
 
 function Index() {
-  const { books, lang } = useStore();
+  const { books, lang, booksLoading } = useStore();
   const [q, setQ] = usePersistentState("lnv-q", "");
   const [savedCat, setCat] = usePersistentState<string>("lnv-cat", "All");
   const cat = savedCat === "All" ? "All" : normalizeCategory(savedCat);
@@ -387,6 +388,7 @@ function Index() {
   const goBooks = () => document.getElementById("books")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const fmtLabels = { all: w.fmt[0], hard: w.fmt[1], soft: w.fmt[2] } as const;
 
+  if (booksLoading) return <BookLoader />;
   return (
     <div>
       <style>{`
