@@ -14,7 +14,6 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
     bytes[i] = binary.charCodeAt(i);
   }
 
-  // Handle PKCS#1 (BEGIN RSA PRIVATE KEY) by wrapping into PKCS#8 ASN.1 structure
   if (pem.includes("BEGIN RSA PRIVATE KEY")) {
     const len = bytes.length;
     const lenBytes =
@@ -65,7 +64,6 @@ export const generateReaderLaunchToken = createServerFn({ method: "POST" })
       throw new Error("Please sign in first to access offline reading / لومړی ننوځئ");
     }
 
-    // Default configuration fallbacks to prevent missing config errors
     const DEFAULT_SUPABASE_URL = "https://dexdpvyxoyamondalkta.supabase.co";
     const DEFAULT_ANON_KEY = "sb_publishable_HyxkSNh0E1MfnVLRSzxtFw_f84U7rFX";
 
@@ -90,10 +88,10 @@ export const generateReaderLaunchToken = createServerFn({ method: "POST" })
       throw new Error("Please sign in first to access offline reading / د کاروونکي تایید ونه شو");
     }
 
-    // 2. Check book details and purchase status using correct schema (soft_price)
+    // 2. Check book details and access
     const { data: book, error: bookError } = await supabase
       .from("books")
-      .select("id, title, soft_price")
+      .select("id, title, author, soft_price")
       .eq("id", bookId)
       .maybeSingle();
 
@@ -116,7 +114,10 @@ export const generateReaderLaunchToken = createServerFn({ method: "POST" })
       }
     }
 
-    // 3. Sign short-lived token using RS256
+    // 3. Get secure PDF link
+    const { data: pdfUrl } = await supabase.rpc("reader_pdf_link", { _book_id: bookId });
+
+    // 4. Sign token
     const privateKeyPem =
       (typeof process !== "undefined" && process.env["READER_SIGNING_PRIVATE_KEY"]) || "";
 
@@ -139,6 +140,8 @@ export const generateReaderLaunchToken = createServerFn({ method: "POST" })
       sub: user.id,
       jti: crypto.randomUUID(),
       book_id: bookId,
+      book_title: book.title || "Learnova Book",
+      pdf_url: pdfUrl || "",
       scope: "reader:launch",
       kind: isFree ? "free" : "purchased",
       offline_allowed: true,
