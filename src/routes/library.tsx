@@ -128,9 +128,7 @@ function LibraryPage() {
                     <div>
                       <div className="aspect-[3/4] overflow-hidden rounded-md">
                         <BookCover
-                          title={b.title}
-                          author={b.author}
-                          coverUrl={b.coverUrl}
+                          book={b}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -183,9 +181,7 @@ function LibraryPage() {
                     <div>
                       <div className="aspect-[3/4] overflow-hidden rounded-md">
                         <BookCover
-                          title={b.title}
-                          author={b.author}
-                          coverUrl={b.coverUrl}
+                          book={b}
                           className="h-full w-full object-cover"
                         />
                       </div>
