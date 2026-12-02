@@ -7,6 +7,7 @@ export type Lang = "en" | "fa" | "ps";
 
 interface Store {
   books: Book[];
+  booksLoading: boolean;
   saveBook: (b: Book) => Promise<void>;
   deleteBook: (id: string) => Promise<void>;
   cart: CartItem[];
@@ -39,8 +40,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
   const [ready, setReady] = useState(false);
+  const [booksLoading, setBooksLoading] = useState(true);
 
-  const refresh = () => fetchBooks().then(setBooks).catch((e) => console.error("Could not load books", e));
+  const refresh = () =>
+    fetchBooks()
+      .then(setBooks)
+      .catch((e) => console.error("Could not load books", e))
+      .finally(() => setBooksLoading(false));
 
   useEffect(() => {
     refresh();
@@ -59,6 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     books,
+    booksLoading,
     saveBook: async (b) => { await upsertBook(b); await refresh(); },
     deleteBook: async (id) => {
       await removeBook(id);

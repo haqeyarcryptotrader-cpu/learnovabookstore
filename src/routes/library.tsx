@@ -1,3 +1,4 @@
+import { BookLoader } from "@/components/BookLoader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BookOpen, Download, Loader2 } from "lucide-react";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/library")({
 });
 
 function LibraryPage() {
-  const { books } = useStore();
+  const { books, booksLoading } = useStore();
   const [ids, setIds] = useState<string[] | null>(null);
   const [signedIn, setSignedIn] = useState(true);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
@@ -86,7 +87,9 @@ function LibraryPage() {
         Choose <strong>Read online</strong> for the website browser reader, or <strong>Read offline</strong> to download and read in your secure device reader.
       </p>
 
-      {ids === null ? (
+      {ids === null || booksLoading ? (
+        <BookLoader />
+      ) : false ? (
         <div className="mt-12 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>

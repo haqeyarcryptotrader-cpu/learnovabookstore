@@ -1,3 +1,4 @@
+import { BookLoader } from "@/components/BookLoader";
 import { useProfileAutofill } from "@/hooks/use-profile-autofill";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePersistentState } from "@/hooks/use-persistent-state";
@@ -28,11 +29,12 @@ export const Route = createFileRoute("/books/$id")({
 
 function BookPage() {
   const { id } = Route.useParams();
-  const { books, addToCart, setCartOpen } = useStore();
+  const { books, booksLoading, addToCart, setCartOpen } = useStore();
   const book = books.find((b) => b.id === id);
   const [format, setFormat] = useState<Format | null>(null);
   const [preview, setPreview] = useState(false);
 
+  if (!book && booksLoading) return <BookLoader />;
   if (!book) {
     return (
       <div className="py-24 text-center">
