@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,6 +18,7 @@ import { Header } from "@/components/Header";
 import { CartSheet } from "@/components/CartSheet";
 import { Toaster } from "@/components/ui/sonner";
 import { captureReferral } from "@/lib/referral";
+import { supabase } from "@/integrations/supabase/client";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -106,6 +108,20 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 useEffect(() => { captureReferral(); }, []);
+  const location = useLocation();
+  useEffect(() => {
+    (async () => {
+      let sid = sessionStorage.getItem("sid");
+      if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem("sid", sid); }
+      let country = sessionStorage.getItem("country");
+      if (!country) {
+        try { country = (await (await fetch("https://ipapi.co/json/")).json()).country_name; } catch {}
+        if (country) sessionStorage.setItem("country", country);
+      }
+      const device = /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop";
+      await supabase.from("page_views").insert({ path: location.pathname, country, device, session_id: sid });
+    })();
+  }, [location.pathname]);
   return (
     <QueryClientProvider client={queryClient}>
       <StoreProvider>

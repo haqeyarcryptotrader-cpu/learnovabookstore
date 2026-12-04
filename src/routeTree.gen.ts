@@ -18,6 +18,7 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AdminDashboardRouteImport } from './routes/admin_.dashboard'
 import { Route as BooksIdRouteImport } from './routes/books.$id'
 import { Route as ReaderIdRouteImport } from './routes/reader.$id'
 
@@ -66,6 +67,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin_/dashboard',
+  path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BooksIdRoute = BooksIdRouteImport.update({
   id: '/books/$id',
   path: '/books/$id',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/books/$id': typeof BooksIdRoute
   '/reader/$id': typeof ReaderIdRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/books/$id': typeof BooksIdRoute
   '/reader/$id': typeof ReaderIdRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin_/dashboard': typeof AdminDashboardRoute
   '/books/$id': typeof BooksIdRoute
   '/reader/$id': typeof ReaderIdRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/library'
     | '/reset-password'
+    | '/admin/dashboard'
     | '/books/$id'
     | '/reader/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/library'
     | '/reset-password'
+    | '/admin/dashboard'
     | '/books/$id'
     | '/reader/$id'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/library'
     | '/reset-password'
+    | '/admin_/dashboard'
     | '/books/$id'
     | '/reader/$id'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   LibraryRoute: typeof LibraryRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   BooksIdRoute: typeof BooksIdRoute
   ReaderIdRoute: typeof ReaderIdRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/dashboard': {
+      id: '/admin_/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/books/$id': {
       id: '/books/$id'
       path: '/books/$id'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   LibraryRoute: LibraryRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   BooksIdRoute: BooksIdRoute,
   ReaderIdRoute: ReaderIdRoute,
 }
