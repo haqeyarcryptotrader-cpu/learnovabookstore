@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, CartesianGrid } from "recharts";
@@ -87,11 +87,16 @@ function Dashboard() {
           <h1 className="text-2xl font-bold">Learnova — د مدیریت ډاشبورډ</h1>
           <p className="text-sm text-slate-500">د ویبسایټ، خرڅلاو او ویزیټرانو لنډ انځور</p>
         </div>
-        <div className="flex gap-1 rounded-lg bg-white p-1 shadow-sm">
-          {RANGES.map((r) => (
-            <button key={r.days} onClick={() => setDays(r.days)} className="rounded-md px-3 py-1.5 text-sm font-medium transition"
-              style={days === r.days ? { background: INK, color: "#fff" } : { color: "#475569" }}>{r.label}</button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/admin" className="rounded-md border px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+            ← Back to admin / بېرته اډمین ته
+          </Link>
+          <div className="flex gap-1 rounded-lg bg-white p-1 shadow-sm">
+            {RANGES.map((r) => (
+              <button key={r.days} onClick={() => setDays(r.days)} className="rounded-md px-3 py-1.5 text-sm font-medium transition"
+                style={days === r.days ? { background: INK, color: "#fff" } : { color: "#475569" }}>{r.label}</button>
+            ))}
+          </div>
         </div>
       </header>
       {error && <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">ډاټا نه شوه لوستل: {error}</div>}

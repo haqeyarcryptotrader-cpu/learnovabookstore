@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { useEffect, useState } from "react";
 import { LogOut, Pencil, Plus, Trash2 } from "lucide-react";
@@ -323,6 +323,12 @@ function Admin({ email }: { email: string }) {
           {tabBtn("stamp", "Stamp PDF / مهر")}
           {tabBtn("unlock", "Unlock PDF / خلاصول")}
           {tabBtn("referrals", "Referrals / ملګري")}
+          <Link
+            to="/admin/dashboard"
+            className="inline-flex items-center gap-1 rounded-md border px-4 py-2 text-sm hover:bg-muted"
+          >
+            Dashboard / ډشبورډ
+          </Link>
           <button onClick={() => supabase.auth.signOut()} className="inline-flex items-center gap-1 rounded-md border px-4 py-2 text-sm"><LogOut className="h-4 w-4" /> Sign out</button>
         </div>
       </div>
