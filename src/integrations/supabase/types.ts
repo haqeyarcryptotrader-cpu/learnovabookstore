@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
       book_access: {
@@ -15,6 +20,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -37,6 +43,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           book_id: string
@@ -72,6 +79,7 @@ export type Database = {
           soft_price: number | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           category?: string
@@ -112,6 +120,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           content?: string
@@ -139,7 +148,7 @@ export type Database = {
           created_at: string
           customer_name: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           payment_method: string
           phone: string
           referral_code: string | null
@@ -148,13 +157,14 @@ export type Database = {
           total_afn: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
           created_at?: string
           customer_name: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           payment_method?: string
           phone: string
           referral_code?: string | null
@@ -169,7 +179,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           payment_method?: string
           phone?: string
           referral_code?: string | null
@@ -189,6 +199,7 @@ export type Database = {
           path: string | null
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string | null
@@ -216,6 +227,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           content: string
@@ -248,6 +260,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -278,6 +291,7 @@ export type Database = {
           phone: string
           referral_code: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -308,6 +322,7 @@ export type Database = {
           referrer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_afn: number
           approve_after?: string
@@ -347,6 +362,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account?: string
           amount_afn: number
@@ -375,6 +391,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -397,7 +414,7 @@ export type Database = {
         Returns: undefined
       }
       admin_list_commissions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount_afn: number
           created_at: string
@@ -410,7 +427,7 @@ export type Database = {
         }[]
       }
       admin_list_payouts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           account: string
           amount_afn: number
@@ -429,13 +446,13 @@ export type Database = {
         Returns: undefined
       }
       book_pdf_links: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           pdf_link: string
         }[]
       }
-      gen_referral_code: { Args: never; Returns: string }
+      gen_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -444,7 +461,7 @@ export type Database = {
         Returns: boolean
       }
       my_referral_payouts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount_afn: number
           created_at: string
@@ -454,7 +471,7 @@ export type Database = {
         }[]
       }
       my_referral_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           available_afn: number
           code: string
@@ -602,4 +619,3 @@ export const Constants = {
     },
   },
 } as const
-
