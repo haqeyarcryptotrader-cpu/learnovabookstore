@@ -290,6 +290,7 @@ export type Database = {
           id: string
           phone: string
           referral_code: string | null
+          referred_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -300,6 +301,7 @@ export type Database = {
           id: string
           phone?: string
           referral_code?: string | null
+          referred_by?: string | null
         }
         Update: {
           address?: string
@@ -309,8 +311,47 @@ export type Database = {
           id?: string
           phone?: string
           referral_code?: string | null
+          referred_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_clicks: {
+        Row: {
+          book_id: string | null
+          created_at: string
+          id: string
+          referrer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id?: string | null
+          created_at?: string
+          id?: string
+          referrer_id: string
+        }
+        Update: {
+          book_id?: string | null
+          created_at?: string
+          id?: string
+          referrer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_clicks_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       referral_commissions: {
         Row: {
@@ -441,6 +482,18 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_referrers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clicks: number
+          customers: number
+          full_name: string
+          orders: number
+          pending_commission_afn: number
+          phone: string
+          user_id: string
+        }[]
+      }
       admin_set_payout_status: {
         Args: { _id: string; _status: string }
         Returns: undefined
@@ -452,6 +505,8 @@ export type Database = {
           pdf_link: string
         }[]
       }
+      calculate_referral_commission: { Args: { items: Json }; Returns: number }
+      claim_stored_referral: { Args: { _code: string }; Returns: undefined }
       gen_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
@@ -459,6 +514,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      my_referral_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clicks: number
+          customers: number
+        }[]
       }
       my_referral_payouts: {
         Args: Record<PropertyKey, never>
@@ -481,6 +543,10 @@ export type Database = {
         }[]
       }
       reader_pdf_link: { Args: { _book_id: string }; Returns: string }
+      record_referral_click: {
+        Args: { _book_id?: string; _code: string }
+        Returns: undefined
+      }
       request_referral_payout: {
         Args: { _account: string; _amount: number; _method: string }
         Returns: undefined

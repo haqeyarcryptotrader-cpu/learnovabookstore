@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CITIES, fmtAfn } from "@/lib/books";
 import { fetchMyOrders, fetchMyProfile, saveMyProfile, type Profile } from "@/lib/db";
 import { ReferralCard } from "@/components/ReferralCard";
+import { claimStoredReferral, getStoredReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/account")({
   ssr: false,
@@ -125,6 +126,8 @@ function Dashboard({ email }: { email: string }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
+    const referralCode = getStoredReferral();
+    if (referralCode) void claimStoredReferral(referralCode).catch(() => {});
     fetchMyProfile().then(setP).catch(() => {});
     fetchMyOrders().then(setOrders).catch(() => {});
   }, []);

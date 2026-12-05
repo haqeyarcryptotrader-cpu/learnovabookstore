@@ -4,23 +4,23 @@ import { ArrowLeft, ArrowRight, Share2, ShoppingBag, Wallet } from "lucide-react
 const TXT = {
   en: {
     dir: "ltr",
-    title: "Earn money with referrals",
-    sub: "Share your link. When a friend buys a book, you earn 20% of the price.",
-    steps: ["Share your link", "Your friend buys a book", "You earn 20%"],
+    title: "Earn money by sharing books",
+    sub: "Share your special book link. Earn 10% on every hard-copy sale and 25% on every digital-book sale.",
+    steps: ["Share a book link", "Your friend buys the book", "You earn 10% or 25%"],
     cta: "Get my referral link",
   },
   fa: {
     dir: "rtl",
-    title: "با معرفی دوستان درآمد کسب کنید",
-    sub: "لینک خود را به اشتراک بگذارید. وقتی دوستتان کتاب بخرد، ۲۰٪ قیمت آن مال شماست.",
-    steps: ["لینک خود را بفرستید", "دوستتان کتاب می‌خرد", "شما ۲۰٪ کمایی می‌کنید"],
+    title: "با شریک‌سازی کتاب درآمد کسب کنید",
+    sub: "لینک مخصوص کتاب را بفرستید. از هر فروش کتاب چاپی ۱۰٪ و از هر فروش کتاب دیجیتال ۲۵٪ کمیشن بگیرید.",
+    steps: ["لینک کتاب را بفرستید", "دوست شما کتاب را می‌خرد", "شما ۱۰٪ یا ۲۵٪ می‌گیرید"],
     cta: "دریافت لینک معرفی من",
   },
   ps: {
     dir: "rtl",
-    title: "د ملګرو په بلنه پیسې وګټئ",
-    sub: "خپل لینک ولېږئ. کله چې ملګری مو کتاب واخلي، د بیې ۲۰٪ ستاسو دی.",
-    steps: ["خپل لینک ولېږئ", "ملګری مو کتاب اخلي", "تاسو ۲۰٪ ګټئ"],
+    title: "د کتابونو په شریکولو عاید وګټئ",
+    sub: "د کتاب خپل ځانګړی لینک ولېږئ. د چاپي کتاب له هر پلور ١٠٪ او د ډیجیټل کتاب له هر پلور ٢٥٪ کمیشن وګټئ.",
+    steps: ["د کتاب لینک ولېږئ", "ملګری مو کتاب اخلي", "تاسو ١٠٪ یا ٢٥٪ ګټئ"],
     cta: "زما د بلنې لینک ترلاسه کړئ",
   },
 } as const;

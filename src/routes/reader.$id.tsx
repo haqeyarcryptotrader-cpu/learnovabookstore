@@ -1148,7 +1148,7 @@ function ReaderPage() {
 
   /* ── sharing (marketing) ── */
   const shareUrl = `${window.location.origin}/books/${id}`;
-  const shareText = `${quote.trim() ? `«${quote.trim()}»\n\n` : ""}📖 ${book?.title ?? "کتاب"} — Learnova Books\nد ملګري په بلنه ۵٪ تخفیف ترلاسه کړئ:`;
+  const shareText = `${quote.trim() ? `«${quote.trim()}»\n\n` : ""}📖 ${book?.title ?? "کتاب"} — Learnova Books\nدا کتاب له لرنووا کتاب پلورنځي وګورئ:`;
 
   const handleShareInvite = async () => {
     if (navigator.share) {
@@ -1428,14 +1428,14 @@ function ReaderPage() {
         <div className="mx-2 mt-1.5 hidden items-center justify-between gap-2 rounded-xl border border-primary/25 bg-gradient-to-r from-amber-500/15 via-primary/10 to-emerald-500/15 px-3 py-1.5 text-xs sm:flex">
           <div className="flex items-center gap-1.5 font-medium">
             <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
-            <span className="line-clamp-1">د یو ملګري په دعوت کولو ۵ فیصده تخفیف!</span>
+            <span className="line-clamp-1">د چاپي کتاب ١٠٪ او د ډیجیټل کتاب ٢٥٪ کمیشن وګټئ!</span>
           </div>
           <button
-            onClick={() => setPanel("share")}
+            onClick={() => window.location.assign("/account")}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground shadow transition hover:opacity-90 active:scale-95"
           >
             <Share2 className="h-3.5 w-3.5" />
-            <span>بلنه ولېږئ</span>
+            <span>خپل لینک واخلئ</span>
           </button>
         </div>
       )}
@@ -1868,7 +1868,7 @@ function ReaderPage() {
                   className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   {shareCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  {shareCopied ? "کاپي شو!" : "لینک او ۵٪ تخفیف بلنه"}
+                  {shareCopied ? "کاپي شو!" : "د کتاب لینک شریک کړئ"}
                 </button>
               </div>
             )}

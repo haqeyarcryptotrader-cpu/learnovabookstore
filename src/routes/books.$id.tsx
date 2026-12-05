@@ -2,7 +2,7 @@ import { BookLoader } from "@/components/BookLoader";
 import { useProfileAutofill } from "@/hooks/use-profile-autofill";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePersistentState } from "@/hooks/use-persistent-state";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, Download, FileDown, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { BookCover } from "@/components/BookCover";
 import { FormatBadges } from "@/components/FormatBadges";
 import { BookReviews } from "@/components/BookReviews";
+import { BookReferralShare } from "@/components/BookReferralShare";
 
 export const Route = createFileRoute("/books/$id")({
   head: () => ({
@@ -33,6 +34,12 @@ function BookPage() {
   const book = books.find((b) => b.id === id);
   const [format, setFormat] = useState<Format | null>(null);
   const [preview, setPreview] = useState(false);
+
+  useEffect(() => {
+    if (book && window.location.hash === "#buy") {
+      window.setTimeout(() => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    }
+  }, [book?.id]);
 
   if (!book && booksLoading) return <BookLoader />;
   if (!book) {
@@ -78,7 +85,7 @@ function BookPage() {
           <div className="mt-4"><FormatBadges book={book} /></div>
           <p className="mt-6 leading-relaxed">{book.description}</p>
 
-          <h2 className="mt-8 text-sm font-semibold">Choose a format</h2>
+          <h2 id="buy" className="mt-8 scroll-mt-24 text-sm font-semibold">Choose a format</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <FormatOption active={f === "hard"} disabled={!hardOk} onClick={() => setFormat("hard")} icon={<BookOpen className="h-5 w-5" />}
               title="Hard Copy" note={book.hardPrice == null ? "Not available" : !book.inStock ? "Out of stock" : "Physical delivery · Cash on delivery"} price={book.hardPrice} />
@@ -109,7 +116,7 @@ function BookPage() {
           )}
 
           {f === "soft" && softOk && !isFree && (
-            <div className="mt-8 space-y-4 rounded-lg border bg-card p-5">
+            <div className="mt-8 space-y-4 rounded-lg border bg-card p-5" id="pdf-payment">
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => setPreview((p) => !p)} className="rounded-md border px-4 py-2 text-sm">{preview ? "Hide preview" : "Read sample"}</button>
                 <button onClick={downloadSample} className="inline-flex items-center gap-1 rounded-md border px-4 py-2 text-sm"><Download className="h-4 w-4" /> Download sample</button>
@@ -130,6 +137,7 @@ function BookPage() {
               <p className="text-sm text-muted-foreground">Sign in and send your account email with the receipt — after approval the book opens in your <Link to="/library" className="text-primary underline">My Library · Learnova Reader</Link>.</p>
             </div>
           )}
+          <BookReferralShare book={book} />
         </div>
       </div>
       <BookReviews bookId={book.id} />
