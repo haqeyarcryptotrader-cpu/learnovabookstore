@@ -48,7 +48,11 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
 
 function base64Url(obj: unknown): string {
   const str = typeof obj === "string" ? obj : JSON.stringify(obj);
-  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  // UTF-8 encode first so Pashto/Dari/Arabic titles don't break btoa (Latin1-only)
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 export const generateReaderLaunchToken = createServerFn({ method: "POST" })
