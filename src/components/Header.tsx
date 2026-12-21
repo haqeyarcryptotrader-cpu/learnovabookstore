@@ -1,4 +1,4 @@
-import logo from "@/assets/learnova-logo.png.asset.json";
+import logo from "@/assets/learnova-mark.png.asset.json";
 import { Link } from "@tanstack/react-router";
 import { Moon, ShoppingBag, Sun, Settings, Menu, X, User, LayoutDashboard } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -35,7 +35,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo.url} alt="Learnova Books" className="h-10 w-10 rounded-md object-cover" />
+          <img src={logo.url} alt="Learnova Books" width={208} height={208} className="h-11 w-11 shrink-0 object-contain dark:brightness-150 dark:drop-shadow-[0_0_2px_rgba(255,255,255,0.65)]" />
           <span className="font-display text-lg leading-none sm:text-xl">Learnova <span className="text-primary">Books</span></span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
