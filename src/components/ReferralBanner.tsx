@@ -36,7 +36,11 @@ export function ReferralBanner({ lang }: { lang: "en" | "fa" | "ps" }) {
       <div className="tile-ai relative overflow-hidden rounded-3xl p-6 shadow-book sm:p-8">
         <div className="grid items-center gap-6 md:grid-cols-[1.2fr_1fr]">
           <div>
-            <h2 className={`text-2xl leading-snug sm:text-3xl ${rtl ? "font-rtl font-bold" : "font-display"}`}>{t.title}</h2>
+            <h2
+              className={`text-2xl leading-snug sm:text-3xl ${rtl ? "font-rtl font-bold" : "font-display"}`}
+            >
+              {t.title}
+            </h2>
             <p className="mt-2 text-sm leading-relaxed opacity-90">{t.sub}</p>
             <Link
               to="/account"
@@ -50,11 +54,17 @@ export function ReferralBanner({ lang }: { lang: "en" | "fa" | "ps" }) {
             {t.steps.map((s, i) => {
               const Icon = ICONS[i];
               return (
-                <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/15 p-3 text-sm backdrop-blur">
+                <li
+                  key={i}
+                  className="flex items-center gap-3 rounded-2xl bg-white/15 p-3 text-sm backdrop-blur"
+                >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span><b className="me-1">{i + 1}.</b>{s}</span>
+                  <span>
+                    <b className="me-1">{i + 1}.</b>
+                    {s}
+                  </span>
                 </li>
               );
             })}

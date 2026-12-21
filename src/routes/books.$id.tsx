@@ -35,11 +35,12 @@ function BookPage() {
   const [format, setFormat] = useState<Format | null>(null);
   const [preview, setPreview] = useState(false);
 
+  const loadedBookId = book?.id;
   useEffect(() => {
-    if (book && window.location.hash === "#buy") {
+    if (loadedBookId && window.location.hash === "#buy") {
       window.setTimeout(() => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     }
-  }, [book?.id]);
+  }, [loadedBookId]);
 
   if (!book && booksLoading) return <BookLoader />;
   if (!book) {

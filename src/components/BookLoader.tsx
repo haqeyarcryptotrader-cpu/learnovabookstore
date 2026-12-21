@@ -11,7 +11,7 @@ const LINES = [
 ] as const;
 
 export function BookLoader() {
-  const [i, setI] = useState(() => Math.floor(Math.random() * LINES.length));
+  const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((x) => (x + 1) % LINES.length), 3200);
     return () => clearInterval(t);

@@ -11,10 +11,12 @@ describe("Referral commissions", () => {
   });
 
   it("applies each format's rate in a mixed multi-book order", () => {
-    expect(referralCommission([
-      { format: "hard", price: 1000, qty: 2 },
-      { format: "soft", price: 400, qty: 1 },
-    ])).toBe(300);
+    expect(
+      referralCommission([
+        { format: "hard", price: 1000, qty: 2 },
+        { format: "soft", price: 400, qty: 1 },
+      ]),
+    ).toBe(300);
   });
 
   it("pays no commission for free digital books", () => {
@@ -22,7 +24,8 @@ describe("Referral commissions", () => {
   });
 
   it("builds a book-specific link that opens the buying section", () => {
-    expect(buildBookReferralUrl("https://learnovabookstore.lovable.app", "rich-dad", "abc1234"))
-      .toBe("https://learnovabookstore.lovable.app/books/rich-dad?ref=ABC1234#buy");
+    expect(
+      buildBookReferralUrl("https://learnovabookstore.lovable.app", "rich-dad", "abc1234"),
+    ).toBe("https://learnovabookstore.lovable.app/books/rich-dad?ref=ABC1234#buy");
   });
 });

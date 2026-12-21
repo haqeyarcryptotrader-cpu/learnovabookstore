@@ -9,12 +9,19 @@ export interface ReferralCommissionItem {
 
 export function referralCommission(items: ReferralCommissionItem[]): number {
   const total = items.reduce((sum, item) => {
-    if (!Number.isFinite(item.price) || !Number.isFinite(item.qty) || item.price <= 0 || item.qty <= 0) return sum;
-    const rate = item.format === "hard"
-      ? HARD_COPY_REFERRAL_RATE
-      : item.format === "soft"
-        ? DIGITAL_COPY_REFERRAL_RATE
-        : 0;
+    if (
+      !Number.isFinite(item.price) ||
+      !Number.isFinite(item.qty) ||
+      item.price <= 0 ||
+      item.qty <= 0
+    )
+      return sum;
+    const rate =
+      item.format === "hard"
+        ? HARD_COPY_REFERRAL_RATE
+        : item.format === "soft"
+          ? DIGITAL_COPY_REFERRAL_RATE
+          : 0;
     return sum + item.price * item.qty * rate;
   }, 0);
   return Math.round(total);
