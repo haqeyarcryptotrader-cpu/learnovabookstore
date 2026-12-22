@@ -1,6 +1,6 @@
 import logo from "@/assets/learnova-mark.png.asset.json";
-import { Link } from "@tanstack/react-router";
-import { Moon, ShoppingBag, Sun, Settings, Menu, X, User, LayoutDashboard } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Moon, ShoppingBag, Sun, Settings, Menu, X, User, LayoutDashboard, Grid2X2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -14,6 +14,7 @@ const NAV = [
 import { useStore } from "@/lib/store";
 
 export function Header() {
+  const homepage = useRouterState({ select: (s) => s.location.pathname === "/" });
   const { cart, setCartOpen, dark, toggleDark, lang, setLang } = useStore();
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -32,7 +33,7 @@ export function Header() {
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
+    <header className={`sticky top-0 z-40 border-b bg-background/85 backdrop-blur ${homepage ? "learnova-home-header" : ""}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex items-center gap-2">
           <img src={logo.url} alt="Learnova Books" width={208} height={208} className="h-11 w-11 shrink-0 object-contain dark:brightness-150 dark:drop-shadow-[0_0_2px_rgba(255,255,255,0.65)]" />
@@ -67,6 +68,7 @@ export function Header() {
               </Link>
             </>
           )}
+          {homepage && <Link to="/" hash="topics" aria-label="Book categories" className="rounded-md p-2 text-muted-foreground hover:bg-muted"><Grid2X2 className="h-5 w-5" /></Link>}
           <button onClick={toggleDark} aria-label="Toggle theme" className="rounded-md p-2 text-muted-foreground hover:bg-muted">
             {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>

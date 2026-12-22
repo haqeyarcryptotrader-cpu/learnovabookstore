@@ -1,3 +1,4 @@
+import readerImage from "@/assets/learnova-reader.webp.asset.json";
 import { BookLoader } from "@/components/BookLoader";
 import { CategoryTiles } from "@/components/CategoryTiles";
 import { ReferralBanner } from "@/components/ReferralBanner";
@@ -383,7 +384,6 @@ function Index() {
     return arr.slice(0, 8);
   }, [books, ratings]);
   const freeBooks = useMemo(() => books.filter((b) => minPrice(b) === 0), [books]);
-  const heroBooks = featured.slice(0, 3);
 
   const goBooks = () => document.getElementById("books")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const fmtLabels = { all: w.fmt[0], hard: w.fmt[1], soft: w.fmt[2] } as const;
@@ -408,136 +408,48 @@ function Index() {
       </div>
 
       {/* ── hero ── */}
-      <section className="hero-surface relative overflow-hidden border-b">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-            maskImage: "linear-gradient(to bottom, black, transparent 85%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 85%)",
-          }}
-        />
-        <div
-          dir={w.dir}
-          className={`relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] ${rtlFont}`}
-        >
-          <div>
-            <span
-              className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-xs font-medium text-primary backdrop-blur"
-              style={{ animation: "lnv-rise .7s cubic-bezier(.2,.7,.2,1) both" }}
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              {w.badge}
+      <section aria-label="Discover Learnova Books" className="learnova-hero">
+        <div className="learnova-hero-grid mx-auto max-w-6xl px-5 sm:px-8">
+          <div dir={w.dir} className={`learnova-hero-copy min-w-0 ${rtlFont}`}>
+            <span className="learnova-hero-badge"><Star aria-hidden className="h-4 w-4 shrink-0" fill="currentColor" />
+              {lang === "en" ? "The Biggest Online Bookstore Worldwide" : lang === "fa" ? "بزرگ‌ترین کتاب‌فروشی آنلاین جهان" : "د نړۍ تر ټولو لوی آنلاین کتابپلورنځی"}
             </span>
-
-            <h1
-              className={`mt-5 text-4xl leading-[1.3] sm:text-6xl ${hf}`}
-              style={{
-                animation: "lnv-rise .8s cubic-bezier(.2,.7,.2,1) .1s both",
-                backgroundImage: "linear-gradient(90deg, var(--foreground), var(--primary))",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              {w.title}
+            <h1 className={`learnova-hero-title ${hf}`}>
+              {lang === "en" ? <>Discover Your<br />Next <em>Great</em> Read.</> : lang === "fa" ? <>کتاب عالی بعدی‌تان را <em>کشف کنید.</em></> : <>خپل راتلونکی غوره کتاب <em>ومومئ.</em></>}
             </h1>
-            <p
-              className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-              style={{ animation: "lnv-rise .8s cubic-bezier(.2,.7,.2,1) .2s both" }}
-            >
-              {w.sub}
+            <p className="learnova-hero-description">
+              {lang === "en" ? "Explore thousands of books. Read, learn, and grow with Learnova Books." : lang === "fa" ? "هزاران کتاب را کشف کنید. با لرنووا بخوانید، بیاموزید و رشد کنید." : "زرګونه کتابونه ومومئ. له لرنوا سره ولولئ، زده کړه وکړئ او وده وکړئ."}
             </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                goBooks();
-              }}
-              className="mt-7 flex max-w-xl items-center gap-2 rounded-full border bg-card p-1.5 shadow-book"
-              style={{ animation: "lnv-rise .8s cubic-bezier(.2,.7,.2,1) .3s both" }}
-            >
-              <Search className="ms-3 h-5 w-5 shrink-0 text-muted-foreground" />
-              <input
-                dir="auto"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={w.searchPh}
-                aria-label={w.searchPh}
-                className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm outline-none"
-              />
-              <button
-                type="submit"
-                className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 active:scale-95"
-              >
-                {w.searchBtn}
-              </button>
+            <form className="learnova-hero-search" role="search" onSubmit={(e) => {
+              e.preventDefault();
+              const category = CATEGORIES.find((c) => c.toLowerCase() === q.trim().toLowerCase());
+              if (category) { setCat(category); setQ(""); }
+              goBooks();
+            }}>
+              <Search aria-hidden className="ms-4 h-5 w-5 shrink-0" />
+              <input dir="auto" value={q} onChange={(e) => setQ(e.target.value)}
+                placeholder={lang === "en" ? "Search books, authors, or categories..." : lang === "fa" ? "جستجوی کتاب، نویسنده یا دسته‌بندی..." : "کتاب، لیکوال یا کټګوري ولټوئ..."}
+                aria-label={lang === "en" ? "Search books, authors, or categories..." : w.searchPh}
+                className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm outline-hidden" />
+              <button type="submit" aria-label={w.searchBtn} className="learnova-hero-search-button"><Arrow aria-hidden className="h-5 w-5" /></button>
             </form>
-
-            <div
-              className="mt-5 flex flex-wrap gap-3"
-              style={{ animation: "lnv-rise .8s cubic-bezier(.2,.7,.2,1) .4s both" }}
-            >
-              <a
-                href="#books"
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background shadow-book transition hover:opacity-90 active:scale-95"
-              >
-                {w.cta1}
-                <Arrow className="h-4 w-4" />
-              </a>
-              <Link
-                to="/library"
-                className="inline-flex items-center gap-2 rounded-full border bg-card px-6 py-3 text-sm font-semibold transition hover:bg-muted active:scale-95"
-              >
-                {w.cta2}
-              </Link>
-              {freeBooks.length > 0 && (
-                <a
-                  href="#free"
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:opacity-90 active:scale-95"
-                >
-                  {w.cta3}
-                </a>
-              )}
+            <div className="learnova-hero-actions">
+              <a href="#books" className="learnova-hero-button learnova-hero-primary"><BookOpen aria-hidden className="h-5 w-5" />{lang === "en" ? "Browse Books" : w.cta1}<Arrow aria-hidden className="h-4 w-4" /></a>
+              <a href={freeBooks.length > 0 ? "#free" : "#books"} onClick={() => { if (!freeBooks.length) { setQ(""); setCat("All"); setFmt("all"); } }} className="learnova-hero-button learnova-hero-secondary"><Gift aria-hidden className="h-5 w-5" />{lang === "en" ? "Free Books" : w.cta3}</a>
             </div>
-
-            <div
-              className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"
-              style={{ animation: "lnv-rise .8s cubic-bezier(.2,.7,.2,1) .5s both" }}
-            >
-              {[Truck, Zap, ShieldCheck].map((Icon, i) => (
-                <span key={i} className="inline-flex items-center gap-1.5">
-                  <Icon className="h-4 w-4 text-primary" />
-                  {w.trust[i]}
-                </span>
-              ))}
-            </div>
-            {books.length > 0 && (
-              <p className="mt-3 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">{books.length}</span> {w.statBooks}
-                {freeBooks.length > 0 && (
-                  <>
-                    {" · "}
-                    <span className="font-semibold text-foreground">{freeBooks.length}</span> {w.statFree}
-                  </>
-                )}
-              </p>
-            )}
           </div>
-
-          {heroBooks.length > 0 && (
-            <HeroVisual
-              books={heroBooks}
-              top={heroBooks[0] ? ratings[heroBooks[0].id] : undefined}
-              chipPdf={w.chipPdf}
-              chipOff={w.chipOff}
-            />
-          )}
+          <div className="learnova-hero-visual">
+            <div aria-hidden className="learnova-hero-orbit" />
+            <img src={readerImage.url} alt="A young reader enjoying a physical hardcover book, surrounded by stacks of books" width={960} height={1200} fetchPriority="high" className="learnova-hero-photo" />
+            <div dir={w.dir} className={`learnova-hero-note ${rtlFont}`}><BookOpen aria-hidden className="h-5 w-5" /><span>{lang === "en" ? "A little reading. A whole new world." : lang === "fa" ? "کمی مطالعه، دنیایی تازه." : "لږه مطالعه، یوه نوې نړۍ."}</span></div>
+          </div>
+        </div>
+        <div dir={w.dir} className={`learnova-hero-benefits mx-auto max-w-6xl px-5 sm:px-8 ${rtlFont}`}>
+          {[
+            { icon: Truck, title: lang === "en" ? "Fast Delivery" : lang === "fa" ? "ارسال سریع" : "چټک لېږد", detail: lang === "en" ? "Across Afghanistan" : lang === "fa" ? "در سراسر افغانستان" : "په ټول افغانستان کې" },
+            { icon: ShieldCheck, title: lang === "en" ? "Secure Payments" : lang === "fa" ? "پرداخت امن" : "خوندي تادیات", detail: lang === "en" ? "Safe & Trusted" : lang === "fa" ? "امن و قابل اعتماد" : "خوندي او د باور وړ" },
+            { icon: Zap, title: lang === "en" ? "Instant Access" : lang === "fa" ? "دسترسی فوری" : "سمدستي لاسرسی", detail: lang === "en" ? "PDF Books" : lang === "fa" ? "کتاب‌های PDF" : "PDF کتابونه" },
+          ].map(({ icon: Icon, title, detail }) => <div className="learnova-hero-benefit" key={title}><Icon aria-hidden className="shrink-0" /><div><p>{title}</p><span>{detail}</span></div></div>)}
         </div>
       </section>
       <ReferralBanner lang={lang} />
@@ -546,7 +458,7 @@ function Index() {
 
       {/* ── topics ── */}
       {CATEGORIES.length > 0 && (
-        <section dir={w.dir} className={`mx-auto max-w-6xl px-4 pt-10 ${rtlFont}`}>
+        <section id="topics" dir={w.dir} className={`mx-auto max-w-6xl scroll-mt-28 px-4 pt-10 ${rtlFont}`}>
           <Reveal>
             <SectionTitle title={w.catTitle} sub={w.catSub} hf={hf} />
           </Reveal>
