@@ -1,7 +1,9 @@
 import logo from "@/assets/learnova-mark.png.asset.json";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, ShoppingBag, Sun, Settings, Menu, X, User, LayoutDashboard, Grid2X2 } from "lucide-react";
+import { Moon, ShoppingBag, Sun, Settings, Menu, X, User, LayoutDashboard, Grid2X2, BookOpen, TrendingUp, Sparkles, Gift, Library } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Sheet, SheetTrigger, SheetPortal, SheetOverlay, SheetClose, SheetTitle } from "@/components/ui/sheet";
+import { Content as DialogContent } from "@radix-ui/react-dialog";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -14,10 +16,22 @@ const NAV = [
 import { useStore } from "@/lib/store";
 
 export function Header() {
-  const homepage = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const location = useRouterState({ select: (s) => s.location });
+  const homepage = location.pathname === "/";
   const { cart, setCartOpen, dark, toggleDark, lang, setLang } = useStore();
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const rtl = lang !== "en";
+  const drawerItems = [
+    { label: ["Browse All Books", "مشاهده همه کتاب‌ها", "ټول کتابونه وګورئ"], icon: BookOpen, to: "/", hash: "books" },
+    { label: ["Categories", "دسته‌بندی‌ها", "کټګورۍ"], icon: Grid2X2, to: "/", hash: "topics" },
+    { label: ["Best Sellers", "پرفروش‌ترین‌ها", "ډېر پلورل شوي"], icon: TrendingUp, unavailable: true },
+    { label: ["New Arrivals", "تازه‌رسیده‌ها", "نوي کتابونه"], icon: Sparkles, unavailable: true },
+    { label: ["Free Books", "کتاب‌های رایگان", "وړیا کتابونه"], icon: Gift, to: "/", hash: "free" },
+    { label: ["My Library", "کتابخانه من", "زما کتابتون"], icon: Library, to: "/library", hash: "" },
+  ] as const;
+  const languageIndex = lang === "en" ? 0 : lang === "fa" ? 1 : 2;
+  const unavailableText = lang === "en" ? "Not available yet" : lang === "fa" ? "هنوز موجود نیست" : "تراوسه نشته";
   const count = cart.reduce((s, i) => s + i.qty, 0);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -76,22 +90,32 @@ export function Header() {
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count}</span>}
           </button>
-          <button onClick={() => setOpen(!open)} aria-label="Menu" className="rounded-md p-2 md:hidden">
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button aria-label="Menu" className="rounded-md p-2" aria-expanded={open}><Menu className="h-5 w-5" /></button>
+            </SheetTrigger>
+            <SheetPortal>
+              <SheetOverlay className="bookstore-drawer-overlay" />
+              <DialogContent dir={rtl ? "rtl" : "ltr"} aria-describedby={undefined} className={`bookstore-drawer ${rtl ? "font-rtl" : ""}`}>
+                <div className="bookstore-drawer-brand">
+                  <img src={logo.url} alt="" width={208} height={208} className="h-12 w-12 shrink-0 object-contain dark:brightness-150" />
+                  <SheetTitle className="bookstore-drawer-title font-display">Learnova <span>Books</span></SheetTitle>
+                  <SheetClose asChild><button aria-label={lang === "en" ? "Close menu" : lang === "fa" ? "بستن منو" : "مېنو وتړئ"} className="bookstore-drawer-close"><X aria-hidden className="h-5 w-5" /></button></SheetClose>
+                </div>
+                <nav aria-label={lang === "en" ? "Bookstore navigation" : lang === "fa" ? "راهنمای کتاب‌فروشی" : "د کتابپلورنځي مېنو"} className="bookstore-drawer-nav">
+                  {drawerItems.map((item) => {
+                    const Icon = item.icon;
+                    const label = item.label[languageIndex];
+                    if ("unavailable" in item) return <button key={label} disabled title={unavailableText} className="bookstore-drawer-item"><Icon aria-hidden /><span>{label}<small>{unavailableText}</small></span></button>;
+                    const active = location.pathname === item.to && (item.to === "/library" || location.hash === item.hash);
+                    return <Link key={label} to={item.to} hash={item.hash} aria-current={active ? "location" : undefined} onClick={() => setOpen(false)} className="bookstore-drawer-item"><Icon aria-hidden /><span>{label}</span></Link>;
+                  })}
+                </nav>
+              </DialogContent>
+            </SheetPortal>
+          </Sheet>
         </div>
       </div>
-      {open && (
-        <nav className="border-t px-4 py-2 md:hidden">
-          {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: true }}
-              activeProps={{ className: "text-primary" }}
-              className="flex justify-between rounded-md px-2 py-3 text-sm hover:bg-muted">
-              <span>{n.label}</span><span className="text-muted-foreground">{n.ps}</span>
-            </Link>
-          ))}
-        </nav>
-      )}
       <div className="flex justify-center gap-1 border-t py-1 text-xs sm:hidden">
         {(["en", "fa", "ps"] as const).map((l) => (
           <button key={l} onClick={() => setLang(l)}
