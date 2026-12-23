@@ -107,8 +107,7 @@ export function Header() {
                     const Icon = item.icon;
                     const label = item.label[languageIndex];
                     if ("unavailable" in item) return <button key={label} disabled title={unavailableText} className="bookstore-drawer-item"><Icon aria-hidden /><span>{label}<small>{unavailableText}</small></span></button>;
-                    const active = location.pathname === item.to && (item.to === "/library" || location.hash === item.hash);
-                    return <Link key={label} to={item.to} hash={item.hash} aria-current={active ? "location" : undefined} onClick={() => setOpen(false)} className="bookstore-drawer-item"><Icon aria-hidden /><span>{label}</span></Link>;
+                    return <Link key={label} to={item.to} hash={item.hash} activeOptions={{ exact: true, includeHash: true }} activeProps={{ "aria-current": "location" }} onClick={() => setOpen(false)} className="bookstore-drawer-item"><Icon aria-hidden /><span>{label}</span></Link>;
                   })}
                 </nav>
               </DialogContent>
